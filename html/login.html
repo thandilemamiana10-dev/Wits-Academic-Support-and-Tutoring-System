@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log in Page | WASTS </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/login.css">
+</head>
+<body>
+
+    <header class="site-header">
+        <a class="logo" href="index.html">Wits Academic Support and Tutoring System - WASTS</a>
+        <nav aria-label="Main">
+            <a class="btn btn-small btn-outline-light" href="index.html">Back to home</a>
+        </nav>
+  </header>
+
+  <main class="login">
+
+      <section class="login-welcome">
+      <h1>Welcome back.</h1>
+      <p>Sign in to see your courses, marks and deadlines, and to book a peer tutor.</p>
+      <ul class="points">
+        <li>Track your courses and marks</li>
+        <li>Keep every deadline in one place</li>
+        <li>Book help when a course needs it</li>
+      </ul>
+    </section>
+
+     <section class="login-form-wrap">
+      <div class="login-card">
+        <h2>Sign in</h2>
+        <p class="login-sub">Use your student number and password.</p>
+ 
+        <form action="#" method="post">
+          <div class="field">
+            <label for="student-number">Student number</label>
+            <input type="text" id="student-number" name="student-number"
+                   inputmode="numeric" autocomplete="username"
+                   placeholder="e.g. 1234567" required>
+          </div>
+ 
+          <div class="field">
+            <div class="field-row">
+              <label for="password">Password</label>
+              <a href="#">Forgot password?</a>
+            </div>
+            <input type="password" id="password" name="password"
+                   autocomplete="current-password"
+                   placeholder="Enter your password" required>
+          </div>
+ 
+          <button class="btn btn-block" type="submit">Sign in</button>
+        </form>
+ 
+        <p class="login-alt">New to WASTS? <a href="signup.html">Create an account</a></p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+        <p>WASTS is an independent student project and is not affiliated with the University of the Witwatersrand.</p>
+    </footer>
+
+
+  </main>
+
+
+    
+</body>
+</html>

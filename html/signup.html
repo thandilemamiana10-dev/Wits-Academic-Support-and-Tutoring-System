@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Create an account | WASTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/login.css">
+
+</head>
+
+<body>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">Wits Academic Support and Tutoring System - WASTS</a>
+    <nav aria-label="Main">
+      <a class="btn btn-small" href="index.html">Back to home</a>
+    </nav>
+  </header>
+
+  <main class="login">
+
+    
+    <section class="login-welcome">
+      <h1>Join the WASTS Community.</h1>
+      <p>Create your account to track your degree and get peer tutoring when you need it.</p>
+      <ul class="points">
+        <li>Add your courses and set target marks</li>
+        <li>Log results and never miss a deadline</li>
+        <li>Book a peer tutor in a few clicks</li>
+      </ul>
+    </section>
+
+    
+    <section class="login-form-wrap">
+      <div class="login-card">
+        <h2>Create an account</h2>
+        <p class="login-sub">It takes less than a minute.</p>
+
+        <form action="#" method="post">
+          <div class="field">
+            <label for="full-name">First name</label>
+            <input type="text" id="first-name" name="first-name"
+                   autocomplete="given-name" placeholder="Your name" required>
+          </div>
+
+          <div class="field">
+            <label for="full-name">Last name</label>
+            <input type="text" id="last-name" name="last-name"
+                   autocomplete="family-name" placeholder="Your surname" required>
+          </div>
+
+
+          <div class="field">
+            <label for="student-number">Student number</label>
+            <input type="text" id="student-number" name="student-number"
+                   inputmode="numeric" placeholder="e.g. 1234567" required>
+          </div>
+
+          <div class="field">
+            <label for="email">Wits student email</label>
+            <input type="email" id="email" name="email"
+                   autocomplete="email" placeholder="Your university email address" required>
+          </div>
+
+          <div class="field">
+            <label for="student-number">Contact number</label>
+            <input type="tel" id="contact-number" name="contact-number" inputmode="tel" autocomplete="tel"
+                    placeholder="e.g. 0821234567" required>
+          </div>
+
+          <div class="field">
+
+            <label for="password">Password</label>
+
+            <input type="password" id="password" name="password"
+                   autocomplete="new-password" minlength="8"
+                   aria-describedby="password-hint"
+                   placeholder="Create a password" required>
+            <p class="field-hint" id="password-hint">Use at least 8 characters.</p>
+
+          </div>
+
+          <div class="field">
+
+            <label for="password">Confirm Password</label>
+
+            <input type="password" id="password" name="password"
+                   autocomplete="new-password" minlength="8"
+                   aria-describedby="password-hint"
+                   placeholder="Password must match the above" required>
+
+          </div>
+
+          <button class="btn btn-block" type="submit">Create account</button>
+        </form>
+
+        <p class="login-alt">Already have an account? <a href="login.html">Sign in</a></p>
+      </div>
+    </section>
+
+  </main>
+
+  
+  <footer class="site-footer">
+    <p>WASTS is an independent student project and is not affiliated with the University of the Witwatersrand.</p>
+  </footer>
+
+</body>
+</html>

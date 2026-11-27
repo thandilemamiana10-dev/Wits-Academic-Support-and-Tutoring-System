@@ -21,14 +21,7 @@ cta { background: var(--blue);
     font-size: 1.15rem; 
     }
 
-@media (min-width: 900px) {
-  .hero { grid-template-columns: 1.05fr 1fr; gap: 4rem; }
-  .steps { grid-template-columns: repeat(3, 1fr); }
-    }
- 
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-    }
+
 
 .how { background: var(--white); 
     border-top: 1px solid var(--line); 
@@ -307,6 +300,16 @@ a { color: inherit;
     width: 26px; height: 16px; 
     border-left: 3px solid var(--gold); 
     border-bottom: 3px solid var(--gold); 
-    transform: rotate(-45deg) translate(2px, -2px); }
+    transform: rotate(-45deg) translate(2px, -2px); 
+    }
+
+@media (min-width: 900px) {
+  .hero { grid-template-columns: 1.05fr 1fr; gap: 4rem; }
+  .steps { grid-template-columns: repeat(3, 1fr); }
+    }
+ 
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+    }
  
 
