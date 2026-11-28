@@ -9,6 +9,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/style.css">
     <link rel="stylesheet" href="../css/login.css">
+
+    <script type="module" src="../js/login.js"></script>
+    <link rel="icon" href="data:,">
 </head>
 <body>
 
@@ -36,12 +39,13 @@
         <h2>Sign in</h2>
         <p class="login-sub">Use your student number and password.</p>
  
-        <form action="#" method="post">
+        <form id="login-form" novalidate>
+          <p class="form-message" role="alert" hidden></p>
+
           <div class="field">
             <label for="student-number">Student number</label>
-            <input type="text" id="student-number" name="student-number"
-                   inputmode="numeric" autocomplete="username"
-                   placeholder="e.g. 1234567" required>
+            <input type="text" id="student-number" name="student-number" inputmode="numeric" autocomplete="username" placeholder="e.g. 1234567" required>
+            <p class="field-error" id="student-number-error" hidden></p>
           </div>
  
           <div class="field">
@@ -49,9 +53,9 @@
               <label for="password">Password</label>
               <a href="#">Forgot password?</a>
             </div>
-            <input type="password" id="password" name="password"
-                   autocomplete="current-password"
-                   placeholder="Enter your password" required>
+            <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+            <p class="field-error" id="password-error" hidden></p>
+
           </div>
  
           <button class="btn btn-block" type="submit">Sign in</button>

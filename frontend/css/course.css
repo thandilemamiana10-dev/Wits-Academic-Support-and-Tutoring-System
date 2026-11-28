@@ -1,0 +1,234 @@
+
+.breadcrumb { margin: 0 0 1.25rem; color: var(--muted); }
+.breadcrumb a { font-weight: 600; color: var(--blue); }
+
+
+.course-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.course-head .course-code { 
+    margin: 0; 
+    }
+
+.course-head h1 { 
+    margin-top: 0.25rem; 
+    }
+
+.course-body { /* ===== Course details page =====
+   Load order: style.css, then dashboard.css, then this file.
+   The sidebar, panels and buttons come from the other two files. */
+
+.breadcrumb { margin: 0 0 1.25rem; color: var(--muted); }
+.breadcrumb a { font-weight: 600; color: var(--blue); }
+
+/* Course name on the left, tutoring button on the right */
+.course-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+.course-head .course-code { margin: 0; }
+.course-head h1 { margin-top: 0.25rem; }
+
+/* Keeps the panels a comfortable reading width */
+.course-body { display: grid; gap: 1.5rem; max-width: 900px; }
+
+.panel-title { margin-bottom: 0.4rem; font-size: 1.5rem; color: var(--blue); }
+.panel-intro { margin: 0 0 1.25rem; color: var(--muted); }
+.panel-note { margin: 0.75rem 0 0; font-size: 0.95rem; color: var(--muted); }
+
+/* Outlined button (used for "Add another assessment") */
+.btn-outline {
+  font: inherit;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 2px solid var(--blue);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--blue);
+  cursor: pointer;
+}
+.btn-outline:hover { background: var(--blue-soft); }
+
+/* ===== Tests and marks table ===== */
+.a-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;     /* phones: two columns per row */
+  gap: 0.75rem;
+  align-items: end;
+  padding: 1rem 0;
+  border-top: 1px solid var(--line);
+}
+.a-row .cell:first-child { grid-column: 1 / -1; }  /* name takes the full width on phones */
+.a-head { display: none; }
+
+.cell { display: block; }
+.cell-label { display: block; margin-bottom: 0.3rem; font-size: 0.95rem; font-weight: 600; color: var(--blue); }
+
+.a-row input,
+.calc input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.75rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid #8a95a8;
+  border-radius: 8px;
+}
+.a-row input::placeholder,
+.calc input::placeholder { color: var(--muted); }
+.a-row input:focus,
+.calc input:focus { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--blue); }
+.a-row input[aria-invalid="true"] { border-color: var(--amber); }
+
+.a-counts { font-weight: 600; color: var(--blue); align-self: center; }
+.a-name { font-weight: 600; color: var(--blue); }
+
+.remove {
+  font: inherit;
+  font-size: 1.4rem;
+  line-height: 1;
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--muted);
+  cursor: pointer;
+}
+.remove:hover { border-color: var(--blue); color: var(--blue); }
+
+/* Final exam row and read-only values */
+.a-exam { margin-top: 1.25rem; border-top: 1px solid var(--line); }
+.readout {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  background: var(--blue-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.a-exam .a-name { grid-column: 1 / -1; }
+
+.total-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  background: var(--blue-soft);
+  border-radius: 10px;
+  font-weight: 600;
+  color: var(--blue);
+}
+.total-row output { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.5rem; font-weight: 700; }
+.total-row.over { background: #fbeed0; color: var(--amber); }
+
+/* Messages under the table and calculator */
+.message { margin: 1rem 0 0; padding: 0.75rem 1rem; border-left: 5px solid var(--blue); background: var(--blue-soft); border-radius: 0 8px 8px 0; color: var(--text); }
+.message.warn { border-left-color: var(--amber); background: #fbeed0; color: #4a2f00; }
+.message.good { border-left-color: var(--blue); background: var(--blue-soft); }
+
+/* ===== Exam calculator card ===== */
+.calc {
+  padding: 1.75rem;
+  background: var(--white);
+  border: 2px solid var(--blue);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--gold);
+}
+.calc-inputs { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+.calc .field label { display: block; margin-bottom: 0.3rem; font-weight: 600; color: var(--blue); }
+
+.stats { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+.stat { padding: 1rem 1.15rem; background: var(--blue-soft); border-radius: 10px; }
+.stat span { display: block; font-size: 0.95rem; color: var(--muted); }
+.stat strong { font-family: "Bricolage Grotesque", sans-serif; font-size: 1.9rem; color: var(--blue); }
+.stat-main { background: var(--blue); }
+.stat-main span { color: #dbe5f3; }
+.stat-main strong { color: var(--white); }
+
+/* Tests and exam dates side by side on wider screens */
+.pair { display: grid; grid-template-columns: 1fr; gap: 1.5rem; }
+
+/* ===== Wider screens (keep this at the bottom) ===== */
+@media (min-width: 700px) {
+  .pair { grid-template-columns: 1fr 1fr; }
+  .calc-inputs { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr 1.2fr; }
+
+  /* One tidy row per assessment, with headings on top */
+  .a-row { grid-template-columns: 1.8fr 1fr 1fr 1fr 44px; align-items: center; }
+  .a-row .cell:first-child { grid-column: auto; }
+  .a-exam .a-name { grid-column: auto; }
+  .a-head {
+    display: grid;
+    padding: 0 0 0.5rem;
+    border-top: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--blue);
+  }
+
+  /* On wide screens the headings do the labelling, so hide the per-cell labels */
+  .cell-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+    display: grid; 
+    gap: 1.5rem; 
+    max-width: 900px; 
+    }
+
+.panel-title { 
+    margin-bottom: 1rem; 
+    font-size: 1.5rem; 
+    color: var(--blue); 
+    }
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+    }
+
+.detail-row span { 
+    color: var(--muted); 
+    }
+
+.detail-row strong { 
+    color: var(--blue); 
+    }
+
+
+.pair { 
+    display: grid; 
+    grid-template-columns: 1fr; 
+    gap: 1.5rem; 
+    }
+
+
+@media (min-width: 700px) {
+  .pair { grid-template-columns: 1fr 1fr; }
+    }

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Course | WASTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <!-- This file lives in the html/ folder, so the CSS and JS are one folder up -->
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/course.css">
+  <script src="../js/course.js" defer></script>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <a class="logo" href="index.html">WASTS</a>
+    <nav aria-label="Account">
+      <a class="btn btn-small btn-outline-light" href="login.html">Sign out</a>
+    </nav>
+  </header>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <nav class="sidebar" aria-label="Dashboard">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="#" aria-current="page" class="active">My courses</a>
+      <a href="#">Deadlines</a>
+      <a href="#">Tutoring</a>
+      <a href="#">Profile</a>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="dash">
+
+      <p class="breadcrumb"><a href="dashboard.html">My courses</a> / <span id="crumb-name">Course name</span></p>
+
+      <div class="course-head">
+        <div>
+          <p class="course-code">COURSE CODE</p>
+          <h1 id="course-name">Course name</h1>
+        </div>
+        <!-- Tutoring is optional, so this is just a button -->
+        <a class="btn" href="#">Apply for tutoring</a>
+      </div>
+
+      <div class="course-body">
+
+        <!-- TESTS AND MARKS -->
+        <section class="dash-panel" aria-labelledby="marks-title">
+          <h2 class="panel-title" id="marks-title">Tests and marks</h2>
+          <p class="panel-intro">Add each test or assignment with its weighting. Together with the exam, the weightings must add up to 100%. Leave the mark empty until you have written it.</p>
+
+          <!-- Column headings (shown on wide screens) -->
+          <div class="a-row a-head" aria-hidden="true">
+            <span>Assessment</span><span>Weight (%)</span><span>Mark (%)</span><span>Counts for</span><span></span>
+          </div>
+
+          <!-- JavaScript adds one row here for each test -->
+          <div id="assessment-rows"></div>
+
+          <button class="btn-outline" type="button" id="add-row">+ Add another assessment</button>
+
+          <!-- Final exam row: the weighting is worked out for the student -->
+          <div class="a-row a-exam">
+            <span class="a-name">Final exam</span>
+            <output class="readout" id="exam-weight" aria-label="Exam weighting">0%</output>
+            <span class="readout">Not written</span>
+            <span class="a-counts">-</span>
+            <span></span>
+          </div>
+
+          <div class="total-row">
+            <span>Total weighting</span>
+            <output id="total-weight">100%</output>
+          </div>
+          <p class="panel-note">The exam weighting is filled in for you: 100% minus the weightings of your tests.</p>
+          <p class="message" id="weight-message" role="alert" hidden></p>
+        </section>
+
+        <!-- WHAT YOU NEED IN THE EXAM -->
+        <section class="calc" aria-labelledby="calc-title">
+          <h2 class="panel-title" id="calc-title">What you need in the exam</h2>
+          <p class="panel-intro">Your exam weighting is worked out from your tests, so everything adds up to 100%. Enter the mark you are aiming for.</p>
+
+          <div class="calc-inputs">
+            <div class="field">
+              <label for="exam-weight-view">Exam weighting</label>
+              <output class="readout" id="exam-weight-view">-</output>
+            </div>
+            <div class="field">
+              <label for="target">Target for the course (%)</label>
+              <input type="number" id="target" inputmode="decimal" min="0" max="100" step="any" placeholder="e.g. 60">
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat"><span>Earned so far</span><strong id="earned">0%</strong></div>
+            <div class="stat"><span>Still available</span><strong id="available">0%</strong></div>
+            <div class="stat stat-main"><span>Needed in the exam</span><strong id="needed">-</strong></div>
+          </div>
+
+          <p class="message" id="exam-message" aria-live="polite">Enter your tests and a target to see what you need.</p>
+          <p class="panel-note">Earned so far is each mark multiplied by its weighting. Tests with no mark yet count as 0 for now.</p>
+        </section>
+
+        <!-- DEADLINES -->
+        <section class="dash-panel" aria-labelledby="deadlines-title">
+          <div class="panel-head">
+            <h3 id="deadlines-title">Deadlines</h3>
+            <a class="text-link" href="#">Add</a>
+          </div>
+          <p class="panel-empty">No deadlines for this course.</p>
+        </section>
+
+        <!-- TEST AND EXAM DATES -->
+        <div class="pair">
+          <section class="dash-panel" aria-labelledby="tests-title">
+            <div class="panel-head">
+              <h3 id="tests-title">Test dates</h3>
+              <a class="text-link" href="#">Add</a>
+            </div>
+            <p class="panel-empty">No tests scheduled.</p>
+          </section>
+
+          <section class="dash-panel" aria-labelledby="exams-title">
+            <div class="panel-head">
+              <h3 id="exams-title">Exam date</h3>
+              <a class="text-link" href="#">Add</a>
+            </div>
+            <p class="panel-empty">No exam scheduled.</p>
+          </section>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>

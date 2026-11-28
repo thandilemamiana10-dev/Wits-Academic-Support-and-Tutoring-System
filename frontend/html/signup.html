@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/login.css">
 
+  <script type="module" src="../js/signup.js"></script>
+  <link rel="icon" href="data:,">
 </head>
 
 <body>
@@ -41,17 +43,21 @@
         <h2>Create an account</h2>
         <p class="login-sub">It takes less than a minute.</p>
 
-        <form action="#" method="post">
+        <form id="signup-form" novalidate>
+          <p class="form-message" role="alert" hidden></p>
+
           <div class="field">
-            <label for="full-name">First name</label>
-            <input type="text" id="first-name" name="first-name"
-                   autocomplete="given-name" placeholder="Your name" required>
+            <label for="first-name">First name</label>
+            <input type="text" id="last-name" name="last-name"
+                   autocomplete="family-name"  required>
+            <p class="field-error" id="last-name-error" hidden></p>
           </div>
 
           <div class="field">
-            <label for="full-name">Last name</label>
-            <input type="text" id="last-name" name="last-name"
-                   autocomplete="family-name" placeholder="Your surname" required>
+            <label for="last-name">Last name</label>
+            <input type="text" id="first-name" name="first-name"
+                   autocomplete="given-name"  required>
+            <p class="field-error" id="first-name-error" hidden></p>
           </div>
 
 
@@ -59,18 +65,22 @@
             <label for="student-number">Student number</label>
             <input type="text" id="student-number" name="student-number"
                    inputmode="numeric" placeholder="e.g. 1234567" required>
+                   <p class="field-error" id="student-number-error" hidden></p>
           </div>
 
           <div class="field">
             <label for="email">Wits student email</label>
             <input type="email" id="email" name="email"
                    autocomplete="email" placeholder="Your university email address" required>
+            <p class="field-error" id="email-error" hidden></p>
+
           </div>
 
           <div class="field">
-            <label for="student-number">Contact number</label>
+            <label for="contact-number">Contact number</label>
             <input type="tel" id="contact-number" name="contact-number" inputmode="tel" autocomplete="tel"
                     placeholder="e.g. 0821234567" required>
+                    <p class="field-error" id="contact-number-error" hidden></p>
           </div>
 
           <div class="field">
@@ -81,7 +91,7 @@
                    autocomplete="new-password" minlength="8"
                    aria-describedby="password-hint"
                    placeholder="Create a password" required>
-            <p class="field-hint" id="password-hint">Use at least 8 characters.</p>
+            <p class="field-error" id="password-error" hidden></p>
 
           </div>
 
@@ -89,10 +99,11 @@
 
             <label for="password">Confirm Password</label>
 
-            <input type="password" id="password" name="password"
+            <input type="password" id="confirm-password" name="confirm-password"
                    autocomplete="new-password" minlength="8"
                    aria-describedby="password-hint"
                    placeholder="Password must match the above" required>
+            <p class="field-error" id="confirm-password-error" hidden></p>
 
           </div>
 
