@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add a course | WASTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/courses_search.css">
+
+  <script type="module" src="../js/course_search.js"></script>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">Wits Academic Support and Tutoring System - WASTS</a>
+    <nav aria-label="Account">
+      <a class="btn btn-small btn-outline-light" href="login.html">Sign out</a>
+    </nav>
+  </header>
+
+  <div class="app">
+
+    <nav class="sidebar" aria-label="Dashboard">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="dashboard.html" aria-current="page" class="active">My courses</a>
+      <a href="#">Deadlines</a>
+      <a href="#">Tutoring</a>
+      <a href="#">Profile</a>
+    </nav>
+
+    <main class="dash">
+
+      <p class="breadcrumb"><a href="dashboard.html">My courses</a> / <span>Add a course</span></p>
+      <h1>Add a course</h1>
+      <p class="dash-sub">Search by course code or course name, then add it to your dashboard.</p>
+
+      <div class="search-bar">
+        <div class="search-field">
+          <label class="visually-hidden" for="search">Search courses</label>
+          <input id="search" type="search" placeholder="e.g. COMS1015A or Computer Organisation" autocomplete="off">
+        </div>
+        <div class="dropdown" id="level-dropdown">
+          <button class="dropdown-btn" id="level-btn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="level-list">
+            <span id="level-label">All levels</span>
+            <span class="chev" aria-hidden="true"></span>
+          </button>
+          <ul class="dropdown-list" id="level-list" role="listbox" aria-label="Year level" hidden>
+            <li role="option" tabindex="-1" data-value="" aria-selected="true">All levels</li>
+            <li role="option" tabindex="-1" data-value="1" aria-selected="false">1st year</li>
+            <li role="option" tabindex="-1" data-value="2" aria-selected="false">2nd year</li>
+            <li role="option" tabindex="-1" data-value="3" aria-selected="false">3rd year</li>
+            <li role="option" tabindex="-1" data-value="4" aria-selected="false">Honours</li>
+            <li role="option" tabindex="-1" data-value="5" aria-selected="false">Postgraduate</li>
+          </ul>
+        </div>
+      </div>
+
+      <section aria-labelledby="results-title">
+        <div class="panel-head results-head">
+          <h2 class="section-title" id="results-title">Results</h2>
+          <span class="results-count" id="count" aria-live="polite"></span>
+        </div>
+
+        <div class="course-grid" id="results"></div>
+
+        <p class="more-wrap"><button class="btn btn-ghost" id="more" type="button" hidden>Show more</button></p>
+      </section>
+
+    </main>
+  </div>
+
+</body>
+</html>

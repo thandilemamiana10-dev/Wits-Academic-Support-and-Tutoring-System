@@ -89,3 +89,57 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     student: StudentResponse
+
+
+class ForgotPasswordRequest(BaseModel):
+    student_number: str
+
+    @field_validator("student_number", mode="before")
+    @classmethod
+    def trim_student_number(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("student_number")
+    @classmethod
+    def check_student_number(cls, value: str) -> str:
+        if not re.fullmatch(r"[0-9]{7}", value):
+            raise ValueError("Student number must be exactly 7 digits")
+        return value
+
+
+class MessageResponse(BaseModel):
+    message: str
+
+
+class VerifyResetCodeRequest(BaseModel):
+    student_number: str
+    code: str
+
+    @field_validator("student_number", "code", mode="before")
+    @classmethod
+    def trim_spaces(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("student_number")
+    @classmethod
+    def check_student_number(cls, value: str) -> str:
+        if not re.fullmatch(r"[0-9]{7}", value):
+            raise ValueError("Student number must be exactly 7 digits")
+        return value
+
+    @field_validator("code")
+    @classmethod
+    def check_code(cls, value: str) -> str:
+        if not re.fullmatch(r"[0-9]{6}", value):
+            raise ValueError("The code must be exactly 6 digits")
+        return value
+
+
+class ResetTokenResponse(BaseModel):
+    reset_token: str
+    expires_in_minutes: int
+
+
+class ResetPasswordRequest(BaseModel):
+    reset_token: str = Field(min_length=1, max_length=2000)
+    new_password: str = Field(min_length=8, max_length=128)

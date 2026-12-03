@@ -3,6 +3,7 @@ const Auth = (function () {
   // Where the FastAPI backend runs. Change this when the backend is hosted online.
   const API_URL = "http://127.0.0.1:8000/api/auth";
   const TOKEN_KEY = "wasts:token";
+  const RESET_TOKEN_KEY = "wasts:reset-token";
 
   // The backend names fields like student_number. The HTML ids use hyphens.
   const FIELD_IDS = {
@@ -11,7 +12,9 @@ const Auth = (function () {
     last_name: "last-name",
     contact_number: "contact-number",
     email: "email",
-    password: "password"
+    password: "password",
+    code: "code",
+    new_password: "new-password"
   };
 
   // Turns an error from the API into { field, error } for the form.
@@ -162,6 +165,145 @@ const Auth = (function () {
   }
 
 
+  // Ask the server to email a password reset code to the student's email address
+  async function requestResetCode(studentNumber) {
+    try {
+      const response = await fetch(`${API_URL}/forgot-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          student_number: studentNumber
+        })
+      });
+
+      const result = await response.json().catch(function () { return {}; });
+
+      if (response.status >= 500) {
+        return { ok: false, error: SERVER_PROBLEM };
+      }
+
+      if (!response.ok) {
+        const problem = readError(result, "We couldn't send a code. Please check your student number.");
+        return { ok: false, field: problem.field, error: problem.error };
+      }
+
+      // The server gives the same message whether or not the student number has an account
+      return { ok: true, message: result.message };
+
+    } catch (error) {
+      console.error("Reset code error:", error);
+
+      return {
+        ok: false,
+        error: "We couldn't connect to the server. Please try again."
+      };
+    }
+  }
+
+
+  // Check the 6-digit code the student received by email.
+  // If it is correct, the server gives back a short-lived token that allows choosing a new password.
+  async function verifyResetCode(studentNumber, code) {
+    try {
+      const response = await fetch(`${API_URL}/verify-reset-code`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          student_number: studentNumber,
+          code: code
+        })
+      });
+
+      const result = await response.json().catch(function () { return {}; });
+
+      if (response.status >= 500) {
+        return { ok: false, error: SERVER_PROBLEM };
+      }
+
+      if (!response.ok) {
+        const problem = readError(result, "That code is incorrect or has expired.");
+        return { ok: false, field: problem.field, error: problem.error };
+      }
+
+      sessionStorage.setItem(RESET_TOKEN_KEY, result.reset_token);
+
+      return { ok: true };
+
+    } catch (error) {
+      console.error("Verify code error:", error);
+
+      return {
+        ok: false,
+        error: "We couldn't connect to the server. Please try again."
+      };
+    }
+  }
+
+
+  // The token from a correct reset code (used on the "new password" page)
+  function getResetToken() {
+    return sessionStorage.getItem(RESET_TOKEN_KEY);
+  }
+
+
+  function clearResetToken() {
+    sessionStorage.removeItem(RESET_TOKEN_KEY);
+  }
+
+
+  // Save a new password. This only works with the token from a correct reset code (step 2).
+  async function resetPassword(newPassword) {
+    const token = getResetToken();
+
+    if (!token) {
+      return { ok: false, expired: true, error: "This reset has expired. Please start again." };
+    }
+
+    try {
+      const response = await fetch(`${API_URL}/reset-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          reset_token: token,
+          new_password: newPassword
+        })
+      });
+
+      const result = await response.json().catch(function () { return {}; });
+
+      if (response.status >= 500) {
+        return { ok: false, error: SERVER_PROBLEM };
+      }
+
+      if (!response.ok) {
+        const problem = readError(result, "We couldn't change your password. Please try again.");
+        // A 400 with no field means the token is no longer valid
+        return { ok: false, field: problem.field, error: problem.error, expired: response.status === 400 && !problem.field };
+      }
+
+      // Everything from the reset is finished with
+      clearResetToken();
+      sessionStorage.removeItem("wasts:reset-student");
+
+      return { ok: true, message: result.message };
+
+    } catch (error) {
+      console.error("Reset password error:", error);
+
+      return {
+        ok: false,
+        error: "We couldn't connect to the server. Please try again."
+      };
+    }
+  }
+
+
   // Sign out the student
   function signOut() {
     sessionStorage.removeItem(TOKEN_KEY);
@@ -178,6 +320,11 @@ const Auth = (function () {
     createAccount: createAccount,
     signIn: signIn,
     currentUser: currentUser,
+    requestResetCode: requestResetCode,
+    verifyResetCode: verifyResetCode,
+    getResetToken: getResetToken,
+    clearResetToken: clearResetToken,
+    resetPassword: resetPassword,
     signOut: signOut,
     getToken: getToken
   };
