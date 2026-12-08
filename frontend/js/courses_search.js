@@ -1,26 +1,17 @@
 // WASTS course search. Sample data for the UI preview only.
 // Next step: replace COURSES with a call to GET /api/courses?q=...&level=...
 
-const COURSES = [
-  ["ACCN1006A", "Accounting I"], ["ACCN2002A", "Financial Accounting II"], ["ACCN3013A", "Taxation III"],
-  ["APPM1005A", "Computational Mathematics I"], ["APPM2021A", "Mathematical Methods and Modelling II"],
-  ["BIOL1000A", "Introductory Life Sciences I"], ["CHEM1012A", "Chemistry I"], ["CHEM2038A", "Chemistry IIA (Major)"],
-  ["COMS1015A", "Basic Computer Organisation I"], ["COMS1016A", "Discrete Computational Structures I"],
-  ["COMS1017A", "Introduction to Data Structures and Algorithms I"], ["COMS1018A", "Introduction to Algorithms and Programming I"],
-  ["COMS2002A", "Database Fundamentals II"], ["COMS2014A", "Computer Networks II"], ["COMS3002A", "Software Engineering III"],
-  ["COMS3007A", "Machine Learning III"], ["COMS4033A", "Artificial Intelligence IV"], ["COMS7044A", "Artificial Intelligence"],
-  ["ECON1012A", "Economics IA – Microeconomics"], ["ECON1014A", "Economics IB – Macroeconomics"],
-  ["ELEN2020A", "Software Development I"], ["ENGL1001A", "English Literatures in Context I"],
-  ["INFO1004A", "Fundamentals of Information Systems"], ["LAWS1011A", "Introduction to Law"],
-  ["MATH1034A", "Algebra I"], ["MATH1036A", "Calculus I"], ["MATH2019A", "Linear Algebra II"],
-  ["PHYS1000A", "Physics I (Major)"], ["PSYC1010A", "Psychology I"], ["STAT1003A", "Mathematical Statistics I"],
-  ["STAT3033A", "Statistical Elements of Machine Learning III"], ["WFTV1001A", "Visual Storytelling IA"]
-];
+import { Auth } from "./auth.js";
+import { addMyCourse, getMyCourses } from "./my_courses.js";
+
+// The full list of Wits courses ([code, name] pairs) is loaded from data/courses.json
+let COURSES = [];
+let studentNumber = null;
 
 const PAGE_SIZE = 12;
 let shown = PAGE_SIZE;
-// Courses the student already has. Preview seed only: the real page will load these from the backend.
-const added = new Set(["COMS1015A", "MATH1036A"]);
+// The codes of the courses this student has already added
+const added = new Set();
 
 const searchInput = document.getElementById("search");
 const levelBtn = document.getElementById("level-btn");
@@ -104,8 +95,17 @@ results.addEventListener("click", function (event) {
   const code = button.dataset.code;
   // A student can only add a course once
   if (added.has(code)) return;
-  added.add(code);
-  render();
+
+  const course = COURSES.find(function (c) { return c[0] === code; });
+  if (!course) return;
+
+  // Saved for this student, so the dashboard can show it
+  if (addMyCourse(studentNumber, { code: course[0], name: course[1] })) {
+    added.add(code);
+    render();
+  } else {
+    count.textContent = "We couldn't save that course. Please try again.";
+  }
 });
 
 moreButton.addEventListener("click", function () { shown += PAGE_SIZE; render(); });
@@ -146,4 +146,30 @@ document.addEventListener("click", function (e) {
   if (!e.target.closest("#level-dropdown")) closeLevels(false);
 });
 
-render();
+async function start() {
+  count.textContent = "Loading courses...";
+
+  const student = await Auth.currentUser();
+  if (!student) {
+    window.location.href = "login.html";
+    return;
+  }
+  studentNumber = student.student_number;
+
+  getMyCourses(studentNumber).forEach(function (c) { added.add(c.code); });
+
+  try {
+    const response = await fetch("../data/courses.json");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const list = await response.json();
+    COURSES = list.map(function (c) { return [c.code, c.name]; });
+  } catch (error) {
+    console.error("Course list error:", error);
+    count.textContent = "We couldn't load the course list. Please refresh the page.";
+    return;
+  }
+
+  render();
+}
+
+start();
