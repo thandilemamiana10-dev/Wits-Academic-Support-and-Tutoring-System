@@ -7,11 +7,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
-  <!-- This file lives in the html/ folder, so the CSS and JS are one folder up -->
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/dashboard.css">
   <link rel="stylesheet" href="../css/course.css">
-  <script src="../js/course.js" defer></script>
+  <script type="module" src="../js/course.js"></script>
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -29,7 +28,7 @@
     <!-- SIDEBAR -->
     <nav class="sidebar" aria-label="Dashboard">
       <a href="dashboard.html">Dashboard</a>
-      <a href="#" aria-current="page" class="active">My courses</a>
+      <a href="enrolled_courses.html" aria-current="page" class="active">My courses</a>
       <a href="#">Deadlines</a>
       <a href="#">Tutoring</a>
       <a href="#">Profile</a>
@@ -38,11 +37,11 @@
     <!-- MAIN CONTENT -->
     <main class="dash">
 
-      <p class="breadcrumb"><a href="dashboard.html">My courses</a> / <span id="crumb-name">Course name</span></p>
+      <p class="breadcrumb"><a href="enrolled_courses.html">My courses</a> / <span id="crumb-name">Course name</span></p>
 
       <div class="course-head">
         <div>
-          <p class="course-code">COURSE CODE</p>
+          <p class="course-code" id="course-code-label">COURSE CODE</p>
           <h1 id="course-name">Course name</h1>
         </div>
         <!-- Tutoring is optional, so this is just a button -->
@@ -53,8 +52,8 @@
 
         <!-- TESTS AND MARKS -->
         <section class="dash-panel" aria-labelledby="marks-title">
-          <h2 class="panel-title" id="marks-title">Tests and marks</h2>
-          <p class="panel-intro">Add each test or assignment with its weighting. Together with the exam, the weightings must add up to 100%. Leave the mark empty until you have written it.</p>
+          <h2 class="panel-title" id="marks-title">Assessments and marks</h2>
+          <p class="panel-intro">Add each assessment with its weighting. Together with the exam, the weightings must add up to 100%. Leave the mark empty until you have written it.</p>
 
           <!-- Column headings (shown on wide screens) -->
           <div class="a-row a-head" aria-hidden="true">
@@ -71,7 +70,7 @@
             <span class="a-name">Final exam</span>
             <output class="readout" id="exam-weight" aria-label="Exam weighting">0%</output>
             <span class="readout">Not written</span>
-            <span class="a-counts">-</span>
+            <span class="readout a-counts" id="exam-counts">-</span>
             <span></span>
           </div>
 
@@ -135,6 +134,12 @@
             </div>
             <p class="panel-empty">No exam scheduled.</p>
           </section>
+        </div>
+
+        <!-- ACTION BAR: EDIT / SAVE -->
+        <div class="action-bar" style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1.5rem;">
+          <button class="btn btn-outline" id="edit-btn" type="button" style="display: none;">Edit Details</button>
+          <button class="btn" id="save-btn" type="button">Save Changes & Lock</button>
         </div>
 
       </div>

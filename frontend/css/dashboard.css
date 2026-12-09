@@ -56,7 +56,8 @@
   grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
   gap: 1.5rem;
   margin-bottom: 2.75rem;
-    }
+  align-items: stretch;         /* <--- Add this if it's missing */
+}
 
 .course-card {
   padding: 1.5rem;
@@ -67,7 +68,13 @@
     }
 
 .course-code { margin: 0; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.06em; color: var(--muted); }
-.course-card h3 { margin: 0.25rem 0 1.1rem; font-size: 1.5rem; color: var(--blue); }
+.course-card h3 { 
+  margin: 0.25rem 0 1.1rem; 
+  font-size: 1.5rem; 
+  color: var(--blue); 
+  flex-grow: 1;                 /* <--- This pushes the footer to the bottom */
+  min-height: 3.5rem;           /* <--- Ensures short titles still take up 2 lines of space */
+}
 .course-row { display: flex; justify-content: space-between; font-weight: 600; color: var(--blue); }
 
 .progress { height: 10px; margin: 0.5rem 0; background: var(--blue-soft); border-radius: 5px; overflow: hidden; }
@@ -155,3 +162,28 @@
   .panel-grid { grid-template-columns: 1fr 1fr; }
   .span-full { grid-column: 1 / -1; }
     }
+
+  /* Make the view course button stand out and align it to the right */
+/* Make the view course button gold and position it right */
+.course-card .btn-view {
+  display: inline-block;
+  padding: 0.4rem 0.8rem;
+  background: var(--gold);      /* Gold background */
+  color: var(--blue);           /* Dark blue text */
+  font-weight: 700;             /* Bolder text */
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  transition: transform 0.1s, background 0.2s;
+  border: 2px solid var(--gold); /* Ensures the size stays the same on hover */
+}
+
+.course-card {
+  display: flex;                /* Make the card a flex column */
+  flex-direction: column;
+  padding: 1.5rem;
+  background: var(--white);
+  border: 2px solid var(--blue);
+  border-radius: 14px;
+  box-shadow: 8px 8px 0 var(--gold);
+}

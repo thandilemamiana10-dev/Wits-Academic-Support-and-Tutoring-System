@@ -1,4 +1,4 @@
-from sqlalchemy import Column, ForeignKey, Integer, String, DateTime
+from sqlalchemy import Column, ForeignKey, Integer, String, DateTime, UniqueConstraint
 from sqlalchemy.sql import func
 
 from database import Base
@@ -24,32 +24,11 @@ class Student(Base):
 
 
 class Course(Base):
-    """One row per Wits course code, filled from the handbooks by seed_courses.sql."""
+    """One row per Wits course code, filled from courses.json."""
     __tablename__ = "courses"
 
-    # The official course code, for example COMS1015A
-    code = Column(String(12), primary_key=True)
-
-    # The full course title, for example Basic Computer Organisation I
-    title = Column(String(255), nullable=False)
-
-    # NQF credits for the course. Some courses are listed with 0.
-    credits = Column(Integer, nullable=False)
-
-    # NQF level (5 to 10). Empty when the handbook does not give one.
-    nqf_level = Column(Integer, nullable=True)
-
-    # The first digit of the code: 1 to 3 are undergraduate years, higher digits are honours and postgraduate
-    level_digit = Column(Integer, nullable=False)
-
-    # The four-letter subject prefix of the code, for example COMS
-    subject_code = Column(String(5), nullable=False)
-
-    # The faculties that list the course, separated by "|"
-    faculties = Column(String(255), nullable=False)
-
-    # The handbook year the course came from
-    source_year = Column(Integer, nullable=False)
+    course_code  = Column(String(12), primary_key=True)
+    course_title = Column(String(255), nullable=False)
 
 
 class PasswordReset(Base):
@@ -75,4 +54,53 @@ class PasswordReset(Base):
     # How many wrong guesses were made. The code is cancelled after too many.
     attempts = Column(Integer, nullable=False, default=0)
 
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+class Enrollment(Base):
+    """One row per course a student has added to their dashboard."""
+    __tablename__ = "enrollments"
+
+    id = Column(Integer, primary_key=True)
+
+    student_number = Column(
+        String(7),
+        ForeignKey("students.student_number", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    course_code = Column(
+        String(12),
+        ForeignKey("courses.course_code", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+
+    current_mark = Column(Integer, nullable=True)
+    target_mark  = Column(Integer, nullable=True)
+
+    created_at = Column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        UniqueConstraint("student_number", "course_code", name="uq_enrollment_student_course"),
+    )
+
+class Assessment(Base):
+    """A test or assignment added to a specific course enrollment."""
+    __tablename__ = "assessments"
+
+    id = Column(Integer, primary_key=True)
+    enrollment_id = Column(
+        Integer,
+        ForeignKey("enrollments.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+    name = Column(String(100), nullable=False)
+    weight = Column(Integer, nullable=False)
+    mark = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

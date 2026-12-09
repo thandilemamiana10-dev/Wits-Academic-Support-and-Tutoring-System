@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from database import engine, Base, get_db
 from routers.auth import router as auth_router
+from routers.courses import router as courses_router
 import models
 
 app = FastAPI(title="WASTS API")
@@ -32,6 +33,7 @@ app.add_middleware(
 )
 
 app.include_router(auth_router)
+app.include_router(courses_router)
 
 # Create database tables
 Base.metadata.create_all(bind=engine)

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Enrolled Courses | WASTS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  
+  <script type="module" src="../js/enrolled_courses.js"></script>
+  <link rel="icon" href="data:,">
+</head>
+<body>
+
+  <header class="site-header">
+    <a class="logo" href="index.html">Wits Academic Support and Tutoring System - WASTS</a>
+    <nav aria-label="Account">
+      <a class="btn btn-small btn-outline-light" href="login.html">Sign out</a>
+    </nav>
+  </header>
+
+  <div class="app">
+    <nav class="sidebar" aria-label="Dashboard">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="enrolled_courses.html" aria-current="page" class="active">My courses</a>
+      <a href="#">Deadlines</a>
+      <a href="#">Tutoring</a>
+      <a href="#">Profile</a>
+    </nav>
+
+    <main class="dash">
+      <h1>My Courses</h1>
+      <p class="dash-sub">All the courses you are currently enrolled in.</p>
+
+      <section aria-labelledby="courses-title">
+        
+        <!-- Added the container wrapper here -->
+        <div id="courses-container" style="opacity: 0; transition: opacity 0.3s;">
+          <p class="panel-empty" id="courses-empty" hidden>You haven't added any courses yet.</p>
+
+          <div class="course-grid" id="course-grid">
+            <a class="add-course" href="courses_search.html">
+              <span class="plus" aria-hidden="true">+</span>
+              <span>Add a course</span>
+            </a>
+          </div>
+        </div>
+        
+      </section>
+    </main>
+  </div>
+
+</body>
+</html>

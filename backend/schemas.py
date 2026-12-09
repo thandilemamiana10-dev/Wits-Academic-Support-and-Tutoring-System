@@ -143,3 +143,24 @@ class ResetTokenResponse(BaseModel):
 class ResetPasswordRequest(BaseModel):
     reset_token: str = Field(min_length=1, max_length=2000)
     new_password: str = Field(min_length=8, max_length=128)
+
+class EnrollmentCreate(BaseModel):
+    course_code: str = Field(min_length=1, max_length=12)
+
+    @field_validator("course_code", mode="before")
+    @classmethod
+    def trim(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+
+class EnrollmentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    course_code: str
+    current_mark: int | None = None
+    target_mark: int | None = None
+
+
+class EnrollmentWithCourse(EnrollmentResponse):
+    course_title: str

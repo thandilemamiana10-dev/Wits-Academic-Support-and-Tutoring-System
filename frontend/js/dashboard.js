@@ -2,7 +2,6 @@ import { Auth } from "./auth.js";
 import { getMyCourses } from "./my_courses.js";
 
 document.addEventListener("DOMContentLoaded", async function () {
-
     const studentName = document.getElementById("student-name");
 
     try {
@@ -16,26 +15,28 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         studentName.textContent = `${student.first_name} ${student.last_name}`;
 
-        showCourses(student.student_number);
+        // AWAIT the courses from the database before showing them
+        await showCourses();
 
     } catch (error) {
         console.error("Dashboard error:", error);
         studentName.textContent = "Student";
     }
-
 });
 
-
 // Shows a card for every course the student has added, before the "Add a course" tile
-function showCourses(studentNumber) {
+// Notice this is now an 'async' function
+async function showCourses() {
     const grid = document.getElementById("course-grid");
     const addTile = grid.querySelector(".add-course");
     const emptyNote = document.getElementById("courses-empty");
 
-    const courses = getMyCourses(studentNumber);
+    // Fetch from the database
+    const courses = await getMyCourses();
+    
     emptyNote.hidden = courses.length > 0;
 
-    courses.forEach(function (course) {
+        courses.forEach(function (course) {
         const card = document.createElement("article");
         card.className = "course-card";
 
@@ -46,24 +47,28 @@ function showCourses(studentNumber) {
         const name = document.createElement("h3");
         name.textContent = course.name;
 
-        // No marks yet, so dashes are shown instead of made-up numbers
+        // --- LATEST MARK & TARGET MARK (Read-Only) ---
+        const current = course.currentMark !== null && course.currentMark !== undefined ? course.currentMark : "–";
+        const targetVal = course.targetMark !== null && course.targetMark !== undefined ? course.targetMark : "–";
+        const percentage = course.currentMark ? Math.min(course.currentMark, 100) : 0;
+
         const row = document.createElement("div");
         row.className = "course-row";
-        row.innerHTML = "<span>Latest mark</span><span>–</span>";
+        row.innerHTML = `<span>Current mark</span><span>${current === "–" ? "–" : current + "%"}</span>`;
 
         const progress = document.createElement("div");
         progress.className = "progress";
         progress.setAttribute("aria-hidden", "true");
-        progress.innerHTML = '<span style="width: 0%"></span>';
+        progress.innerHTML = `<span style="width: ${percentage}%"></span>`;
 
         const target = document.createElement("p");
         target.className = "course-target";
-        target.textContent = "Target mark: –";
+        target.textContent = `Target mark: ${targetVal === "–" ? "–" : targetVal + "%"}`;
 
         const link = document.createElement("a");
-        link.className = "text-link";
-        link.href = "course.html?code=" + encodeURIComponent(course.code);
-        link.textContent = "View course";
+        link.className = "btn-view"; 
+        link.href = "course.html?id=" + course.id + "&code=" + encodeURIComponent(course.code);
+        link.textContent = "View course →"; 
 
         card.append(code, name, row, progress, target, link);
         grid.insertBefore(card, addTile);
