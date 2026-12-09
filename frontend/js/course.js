@@ -3,6 +3,9 @@ import { Auth } from "./auth.js";
 const API_BASE = "http://127.0.0.1:8000";
 let enrollmentId = null;
 let isReadOnly = false;
+let allEvents = [];
+let currentEventType = null;
+let eventIdToDelete = null;
 
 document.addEventListener("DOMContentLoaded", async function () {
     const student = await Auth.currentUser();
@@ -41,6 +44,7 @@ document.addEventListener("DOMContentLoaded", async function () {
     if (enrollmentId) {
         await loadEnrollment(); 
         await loadAssessments();
+        await loadEvents();
     }
     
     setupCalculatorListeners();
@@ -383,3 +387,239 @@ function setReadOnly(state) {
         rowInputs.forEach(input => input.removeAttribute("readonly"));
     }
 }
+
+// Sign out logic
+const signoutBtn = document.getElementById("signout-btn");
+if (signoutBtn) {
+    signoutBtn.addEventListener("click", () => {
+        // Show the confirmation dialog
+        if (confirm("Are you sure you want to sign out?")) {
+            Auth.signOut(); // Clears the token from sessionStorage
+            window.location.href = "login.html"; // Redirect to login
+        }
+    });
+}
+
+// ==========================================
+// EVENTS (DEADLINES, TESTS, EXAMS) LOGIC
+// ==========================================
+
+async function loadEvents() {
+    const token = Auth.getToken();
+    try {
+        const res = await fetch(`${API_BASE}/api/courses/${enrollmentId}/events`, {
+            headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+            allEvents = await res.json();
+            renderEvents();
+        }
+    } catch (error) {
+        console.error("Error loading events:", error);
+    }
+}
+
+function renderEvents() {
+    // Clear lists
+    const lists = {
+        deadline: document.getElementById("deadlines-list"),
+        test: document.getElementById("tests-list"),
+        exam: document.getElementById("exams-list")
+    };
+
+    Object.keys(lists).forEach(key => {
+        lists[key].innerHTML = `<p class="panel-empty">No ${key}s scheduled.</p>`;
+    });
+
+    if (allEvents.length === 0) return;
+    
+    // Hide empty states if we have events
+    Object.keys(lists).forEach(key => lists[key].innerHTML = "");
+
+            allEvents.forEach(ev => {
+        const div = document.createElement("div");
+        div.className = "event-item";
+        
+        const d = new Date(ev.event_date);
+        
+        // Format the date (e.g., 25 Dec 2026)
+        const dateStr = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        // Calculate days left
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffTime = d - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        // New Countdown Layout
+        let countdownHTML = "";
+        if (diffDays === 0) {
+            countdownHTML = `<div class="countdown"><span class="countdown-num" style="color: #b42318;">0</span><span class="countdown-label">days left<br>(Today!)</span></div>`;
+        } else if (diffDays === 1) {
+            countdownHTML = `<div class="countdown"><span class="countdown-num" style="color: #b42318;">1</span><span class="countdown-label">day left<br>(Tomorrow)</span></div>`;
+        } else if (diffDays > 1 && diffDays <= 7) {
+            countdownHTML = `<div class="countdown"><span class="countdown-num" style="color: #d97706;">${diffDays}</span><span class="countdown-label">days left</span></div>`;
+        } else if (diffDays > 7) {
+            countdownHTML = `<div class="countdown"><span class="countdown-num" style="color: var(--blue);">${diffDays}</span><span class="countdown-label">days left</span></div>`;
+        }
+
+        // Format time
+        let timeDisplay = "";
+        if (ev.event_time) {
+            const [hours, minutes] = ev.event_time.split(':');
+            const h = parseInt(hours);
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            const h12 = h % 12 || 12;
+            timeDisplay = ` at ${h12}:${minutes} ${ampm}`;
+        }
+
+        // New Layout with Edit and Remove buttons
+        div.innerHTML = `
+            <div style="flex: 1;">
+                <strong class="event-title">${ev.title}</strong>
+                <span class="event-date">${dateStr}${timeDisplay}</span>
+                ${ev.description ? `<p style="font-size: 0.9rem; color: var(--text); margin: 0.25rem 0 0 0;">${ev.description}</p>` : ''}
+            </div>
+            
+            ${countdownHTML}
+            
+            <div class="event-actions">
+                <button class="text-link" style="background:none; border:none; cursor:pointer; color: var(--blue);" onclick="editEvent(${ev.id})">Edit</button>
+                <button class="event-remove" onclick="deleteEvent(${ev.id})">Remove</button>
+            </div>
+        `;
+
+        if (lists[ev.event_type]) {
+            lists[ev.event_type].appendChild(div);
+        }
+    });
+}
+
+// Global functions so the inline onclick handlers in HTML can call them
+// ==========================================
+// EVENT MODAL LOGIC
+// ==========================================
+
+window.addEvent = function(type) {
+    currentEventType = type;
+    document.getElementById("modal-title").textContent = `Add ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+    
+    const titleInput = document.getElementById("event-title");
+    if (type === 'test') titleInput.placeholder = "e.g. Test 1";
+    else if (type === 'exam') titleInput.placeholder = "e.g. Final Exam";
+    else titleInput.placeholder = "e.g. Assignment Due";
+
+    titleInput.value = "";
+    document.getElementById("event-desc").value = ""; // Clear desc
+    document.getElementById("event-time").value = ""; // Clear time
+    
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    const todayStr = `${yyyy}-${mm}-${dd}`;
+    
+    const dateInput = document.getElementById("event-date");
+    dateInput.min = todayStr; 
+    dateInput.value = "";
+    
+    document.getElementById("event-modal").style.display = "flex";
+};
+
+window.closeEventModal = function() {
+    document.getElementById("event-modal").style.display = "none";
+};
+
+// Use a timeout to ensure the HTML is fully loaded before finding the button
+setTimeout(() => {
+    const saveEventBtn = document.getElementById("save-event-btn");
+    if (saveEventBtn) {
+        saveEventBtn.addEventListener("click", async () => {
+            const title = document.getElementById("event-title").value.trim();
+            const dateStr = document.getElementById("event-date").value;
+            const timeStr = document.getElementById("event-time").value; // NEW
+            const descStr = document.getElementById("event-desc").value.trim(); // NEW
+
+            if (!title || !dateStr) {
+                alert("Please fill in both the title and the date.");
+                return;
+            }
+
+            saveEventBtn.textContent = "Saving...";
+            saveEventBtn.disabled = true;
+
+            const token = Auth.getToken();
+            try {
+                const res = await fetch(`${API_BASE}/api/courses/${enrollmentId}/events`, {
+                    method: "POST",
+                    headers: { 
+                        Authorization: `Bearer ${token}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({ 
+                        event_type: currentEventType, 
+                        title: title, 
+                        event_date: dateStr,
+                        event_time: timeStr || null,     // NEW
+                        description: descStr || null     // NEW
+                    })
+                });
+                
+                if (res.ok) {
+                    window.closeEventModal();
+                    await loadEvents();
+                } else {
+                    alert("Could not save the date. Please try again.");
+                }
+            } catch (error) {
+                console.error("Error adding event:", error);
+            } finally {
+                saveEventBtn.textContent = "Save Date";
+                saveEventBtn.disabled = false;
+            }
+        });
+    }
+}, 100);
+
+window.deleteEvent = function(eventId) {
+    eventIdToDelete = eventId;
+    document.getElementById("confirm-modal").style.display = "flex";
+};
+
+window.closeConfirmModal = function() {
+    document.getElementById("confirm-modal").style.display = "none";
+    eventIdToDelete = null;
+};
+
+// Handle the actual delete when they click "Remove" in the modal
+setTimeout(() => {
+    const confirmDeleteBtn = document.getElementById("confirm-delete-btn");
+    if (confirmDeleteBtn) {
+        confirmDeleteBtn.addEventListener("click", async () => {
+            if (!eventIdToDelete) return;
+
+            confirmDeleteBtn.textContent = "Removing...";
+            confirmDeleteBtn.disabled = true;
+
+            const token = Auth.getToken();
+            try {
+                const res = await fetch(`${API_BASE}/api/courses/events/${eventIdToDelete}`, {
+                    method: "DELETE",
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                
+                if (res.ok) {
+                    window.closeConfirmModal();
+                    await loadEvents(); // Refresh the list
+                } else {
+                    alert("Could not delete the date. Please try again.");
+                }
+            } catch (error) {
+                console.error("Error deleting event:", error);
+            } finally {
+                confirmDeleteBtn.textContent = "Remove";
+                confirmDeleteBtn.disabled = false;
+            }
+        });
+    }
+}, 100);

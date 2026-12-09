@@ -19,7 +19,7 @@
   <header class="site-header">
     <a class="logo" href="index.html">WASTS</a>
     <nav aria-label="Account">
-      <a class="btn btn-small btn-outline-light" href="login.html">Sign out</a>
+      <button type="button" id="signout-btn" class="btn btn-small btn-outline-light">Sign out</button>
     </nav>
   </header>
 
@@ -112,9 +112,11 @@
         <section class="dash-panel" aria-labelledby="deadlines-title">
           <div class="panel-head">
             <h3 id="deadlines-title">Deadlines</h3>
-            <a class="text-link" href="#">Add</a>
+            <button class="text-link" style="background:none; border:none; cursor:pointer;" onclick="addEvent('deadline')">Add</button>
           </div>
-          <p class="panel-empty">No deadlines for this course.</p>
+          <div id="deadlines-list">
+            <p class="panel-empty">No deadlines for this course.</p>
+          </div>
         </section>
 
         <!-- TEST AND EXAM DATES -->
@@ -122,17 +124,21 @@
           <section class="dash-panel" aria-labelledby="tests-title">
             <div class="panel-head">
               <h3 id="tests-title">Test dates</h3>
-              <a class="text-link" href="#">Add</a>
+              <button class="text-link" style="background:none; border:none; cursor:pointer;" onclick="addEvent('test')">Add</button>
             </div>
-            <p class="panel-empty">No tests scheduled.</p>
+            <div id="tests-list">
+              <p class="panel-empty">No tests scheduled.</p>
+            </div>
           </section>
 
           <section class="dash-panel" aria-labelledby="exams-title">
             <div class="panel-head">
               <h3 id="exams-title">Exam date</h3>
-              <a class="text-link" href="#">Add</a>
+              <button class="text-link" style="background:none; border:none; cursor:pointer;" onclick="addEvent('exam')">Add</button>
             </div>
-            <p class="panel-empty">No exam scheduled.</p>
+            <div id="exams-list">
+              <p class="panel-empty">No exam scheduled.</p>
+            </div>
           </section>
         </div>
 
@@ -144,6 +150,56 @@
 
       </div>
     </main>
+  </div>
+
+    <!-- EVENT MODAL -->
+  <div id="event-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 44, 92, 0.5); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: var(--white); padding: 2rem; border-radius: 14px; box-shadow: 10px 10px 0 var(--gold); border: 2px solid var(--blue); width: 100%; max-width: 450px;">
+      <h2 class="panel-title" id="modal-title" style="margin-bottom: 1rem;">Add Date</h2>
+      
+      <div class="field" style="margin-bottom: 1rem;">
+        <label for="event-title" style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--blue);">Title</label>
+        <input type="text" id="event-title" placeholder="e.g. Test 1" style="width: 100%; height: 44px; padding: 0 0.75rem; border: 1.5px solid #8a95a8; border-radius: 8px; font: inherit;">
+      </div>
+
+      <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+        <div class="field" style="flex: 1;">
+          <label for="event-date" style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--blue);">Date</label>
+          <input type="date" id="event-date" style="width: 100%; height: 44px; padding: 0 0.75rem; border: 1.5px solid #8a95a8; border-radius: 8px; font: inherit;">
+        </div>
+        
+        <!-- NEW TIME FIELD -->
+        <div class="field" style="flex: 1;">
+          <label for="event-time" style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--blue);">Time</label>
+          <input type="time" id="event-time" style="width: 100%; height: 44px; padding: 0 0.75rem; border: 1.5px solid #8a95a8; border-radius: 8px; font: inherit;">
+        </div>
+      </div>
+
+      <!-- NEW DESCRIPTION FIELD -->
+      <div class="field" style="margin-bottom: 1.5rem;">
+        <label for="event-desc" style="display: block; margin-bottom: 0.4rem; font-weight: 600; color: var(--blue);">Description (optional)</label>
+        <textarea id="event-desc" rows="2" placeholder="e.g. Chapters 1-3, bring calculator" style="width: 100%; padding: 0.75rem; border: 1.5px solid #8a95a8; border-radius: 8px; font: inherit; resize: vertical;"></textarea>
+      </div>
+
+      <div style="display: flex; justify-content: flex-end; gap: 1rem;">
+        <button type="button" class="btn btn-outline" onclick="closeEventModal()">Cancel</button>
+        <button type="button" class="btn" id="save-event-btn">Save Date</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- CONFIRM DELETE MODAL -->
+  <div id="confirm-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 44, 92, 0.5); z-index: 1001; align-items: center; justify-content: center; backdrop-filter: blur(4px);">
+    <div style="background: var(--white); padding: 2rem; border-radius: 14px; box-shadow: 10px 10px 0 var(--gold); border: 2px solid var(--blue); width: 100%; max-width: 350px; text-align: center;">
+      
+      <h2 class="panel-title" style="margin-bottom: 0.5rem; font-size: 1.3rem;">Remove Date?</h2>
+      <p style="color: var(--muted); margin-bottom: 1.5rem;">Are you sure you want to remove this date? This cannot be undone.</p>
+
+      <div style="display: flex; justify-content: center; gap: 1rem;">
+        <button type="button" class="btn btn-outline" onclick="closeConfirmModal()">Cancel</button>
+        <button type="button" class="btn" id="confirm-delete-btn" style="background: #b42318; border-color: #b42318; color: white;">Remove</button>
+      </div>
+    </div>
   </div>
 
 </body>

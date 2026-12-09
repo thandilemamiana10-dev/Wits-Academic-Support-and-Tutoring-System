@@ -104,3 +104,22 @@ class Assessment(Base):
     weight = Column(Integer, nullable=False)
     mark = Column(Integer, nullable=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+class CourseEvent(Base):
+    """A test, exam, or deadline for a specific course enrollment."""
+    __tablename__ = "course_events"
+
+    id = Column(Integer, primary_key=True)
+    enrollment_id = Column(
+        Integer,
+        ForeignKey("enrollments.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+    event_type = Column(String(20), nullable=False) 
+    title = Column(String(100), nullable=False)
+    event_date = Column(DateTime(timezone=False), nullable=False) 
+    event_time = Column(String(20), nullable=True)     # <--- NEW
+    description = Column(String, nullable=True)        # <--- NEW
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)

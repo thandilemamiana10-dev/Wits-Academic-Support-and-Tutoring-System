@@ -172,3 +172,15 @@ async function start() {
 }
 
 start();
+
+// Sign out logic
+const signoutBtn = document.getElementById("signout-btn");
+if (signoutBtn) {
+    signoutBtn.addEventListener("click", () => {
+        // Show the confirmation dialog
+        if (confirm("Are you sure you want to sign out?")) {
+            Auth.signOut(); // Clears the token from sessionStorage
+            window.location.href = "login.html"; // Redirect to login
+        }
+    });
+}

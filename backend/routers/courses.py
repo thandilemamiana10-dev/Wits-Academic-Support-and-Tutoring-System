@@ -2,9 +2,9 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ConfigDict
-
+from datetime import date, datetime
 from database import get_db
-from models import Course, Enrollment, Student, Assessment
+from models import Course, Enrollment, Student, Assessment,CourseEvent
 from routers.auth import get_current_student
 from schemas import (
     EnrollmentCreate,
@@ -270,3 +270,79 @@ def update_enrollment_marks(
     db.commit()
     db.refresh(enrollment)
     return enrollment
+
+class EventCreate(BaseModel):
+    event_type: str
+    title: str
+    event_date: date
+    event_time: str | None = None      # <--- NEW
+    description: str | None = None     # <--- NEW
+
+class EventResponse(BaseModel):
+    id: int
+    event_type: str
+    title: str
+    event_date: date
+    event_time: str | None = None      # <--- NEW
+    description: str | None = None     # <--- NEW
+
+    model_config = ConfigDict(from_attributes=True)
+
+@router.get("/{enrollment_id}/events", response_model=list[EventResponse])
+def get_events(
+    enrollment_id: int,
+    student: Student = Depends(get_current_student),
+    db: Session = Depends(get_db),
+):
+    enrollment = db.query(Enrollment).filter(
+        Enrollment.id == enrollment_id, 
+        Enrollment.student_number == student.student_number
+    ).first()
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="Enrollment not found")
+
+    return db.query(CourseEvent).filter(CourseEvent.enrollment_id == enrollment_id).order_by(CourseEvent.event_date).all()
+
+@router.post("/{enrollment_id}/events", response_model=EventResponse)
+def add_event(
+    enrollment_id: int,
+    payload: EventCreate,
+    student: Student = Depends(get_current_student),
+    db: Session = Depends(get_db),
+):
+    enrollment = db.query(Enrollment).filter(
+        Enrollment.id == enrollment_id, 
+        Enrollment.student_number == student.student_number
+    ).first()
+    if not enrollment:
+        raise HTTPException(status_code=404, detail="Enrollment not found")
+
+    new_event = CourseEvent(
+        enrollment_id=enrollment_id,
+        event_type=payload.event_type,
+        title=payload.title,
+        event_date=payload.event_date
+        event_time=payload.event_time,       
+        description=payload.description
+    )
+    db.add(new_event)
+    db.commit()
+    db.refresh(new_event)
+    return new_event
+
+@router.delete("/events/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_event(
+    event_id: int,
+    student: Student = Depends(get_current_student),
+    db: Session = Depends(get_db),
+):
+    event = db.query(CourseEvent).join(Enrollment).filter(
+        CourseEvent.id == event_id,
+        Enrollment.student_number == student.student_number
+    ).first()
+    
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+
+    db.delete(event)
+    db.commit()
